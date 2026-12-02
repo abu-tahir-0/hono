@@ -453,6 +453,18 @@ describe('Context header', () => {
     expect(cookies.includes('foo2=bar2; Path=/')).toBe(true)
   })
 
+  it('Should keep previous cookies when the headers argument contains Set-Cookie', async () => {
+    setCookie(c, 'session', 'abc')
+    const res = c.json({ ok: true }, 200, { 'Set-Cookie': 'theme=dark' })
+    expect(res.headers.getSetCookie()).toEqual(['session=abc; Path=/', 'theme=dark'])
+  })
+
+  it('Should keep previous cookies when the headers argument contains a Set-Cookie array', async () => {
+    setCookie(c, 'session', 'abc')
+    const res = c.text('Hi', 200, { 'set-cookie': ['a=1', 'b=2'] })
+    expect(res.headers.getSetCookie()).toEqual(['session=abc; Path=/', 'a=1', 'b=2'])
+  })
+
   it('Should set set-cookie header values if c.res is already defined', () => {
     c.res = new Response(null, {
       headers: [
